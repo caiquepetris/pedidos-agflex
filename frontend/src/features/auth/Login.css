@@ -1,13 +1,244 @@
-.login {
-    max-width: 360px;
-    margin: 12vh auto;
-    padding: 0 16px;
+/* Fundo atmosférico branco com aura azul sutil em movimento */
+.login-wrapper {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 50%, #e6eeff 100%);
+    overflow: hidden;
 }
 
-.login h1 {
-    color: var(--az);
+.login-glow {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(29, 78, 216, 0.14) 0%, rgba(59, 130, 246, 0) 70%);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulseGlow 8s ease-in-out infinite alternate;
+    pointer-events: none;
 }
 
-.login button {
+/* Card principal branco com borda luminosa e entrada suave */
+.login-card {
+    position: relative;
+    z-index: 1;
     width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(29, 78, 216, 0.12);
+    border-radius: 24px;
+    padding: 40px 32px;
+    box-shadow:
+        0 20px 40px -15px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    animation: cardEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Cabeçalho e Logo Preta */
+.login-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.login-logo {
+    width: 135px;
+    height: auto;
+    margin: 0 auto 16px;
+    display: block;
+    filter: brightness(0);
+    /* Garante a logo 100% preta */
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: itemFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.login-logo:hover {
+    transform: scale(1.05);
+}
+
+.login-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    animation: itemFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.login-subtitle {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: #64748b;
+    animation: itemFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+/* Campos de Input */
+.login-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+    animation: itemFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+.login-fields input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 16px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.login-fields input::placeholder {
+    color: #94a3b8;
+}
+
+.login-fields input:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
+
+.login-fields input:focus {
+    background: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    transform: translateY(-1px);
+}
+
+/* Alerta de Erro com animação Shake */
+.login-erro {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    text-align: center;
+    animation: shakeError 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Botão Azul com brilho e física tátil */
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px -6px rgba(37, 99, 235, 0.45);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: itemFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+}
+
+.login-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    box-shadow: 0 14px 24px -6px rgba(37, 99, 235, 0.55);
+    transform: translateY(-2px);
+}
+
+.login-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 6px 12px -4px rgba(37, 99, 235, 0.4);
+}
+
+.login-btn:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+/* Spinner de Loading */
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+/* Keyframes de Motion */
+@keyframes cardEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes itemFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulseGlow {
+    0% {
+        transform: translate(-52%, -48%) scale(0.95);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translate(-48%, -52%) scale(1.08);
+        opacity: 1;
+    }
+}
+
+@keyframes shakeError {
+
+    10%,
+    90% {
+        transform: translateX(-2px);
+    }
+
+    20%,
+    80% {
+        transform: translateX(4px);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    60% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
