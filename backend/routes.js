@@ -1,22 +1,28 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { wrap, auth } from './helpers.js';
-import { controller } from './controller.js';
+import { authController } from './controller/AuthController.js';
+import { pedidosController } from './controller/PedidosController.js';
+import { userController } from './controller/UserController.js';
 
 export const routes = Router();
 
-routes.get('/health', controller.health);
+// --- HEALTH ---
+routes.get('/health', (q, r) => r.send('ok'));
 
-routes.post('/auth/login', rateLimit({ windowMs: 15 * 60e3, limit: 10 }), wrap(controller.login));
-routes.post('/auth/logout', controller.logout);
-routes.get('/auth/me', auth(), controller.me);
+// --- AUTH ---
+routes.post('/auth/login', rateLimit({ windowMs: 15 * 60e3, limit: 10 }), wrap(authController.login));
+routes.post('/auth/logout', authController.logout);
+routes.get('/auth/me', auth(), authController.me);
 
-routes.get('/pedidos', auth(), wrap(controller.listarPedidos));
-routes.post('/pedidos', auth('staff'), wrap(controller.criarPedido));
-routes.put('/pedidos/:id', auth('staff'), wrap(controller.atualizarPedido));
-routes.delete('/pedidos/:id', auth('staff'), wrap(controller.deletarPedido));
-routes.post('/pedidos/:id/concluir', auth('producao', 'staff'), wrap(controller.concluirPedido));
+// --- PEDIDOS ---
+routes.get('/pedidos', auth(), wrap(pedidosController.listar));
+routes.post('/pedidos', auth('staff'), wrap(pedidosController.criar));
+routes.put('/pedidos/:id', auth('staff'), wrap(pedidosController.atualizar));
+routes.delete('/pedidos/:id', auth('staff'), wrap(pedidosController.deletar));
+routes.post('/pedidos/:id/concluir', auth('producao', 'staff'), wrap(pedidosController.concluir));
 
-routes.get('/usuarios', auth('staff'), wrap(controller.listarUsuarios));
-routes.post('/usuarios', auth('staff'), wrap(controller.criarUsuario));
-routes.patch('/usuarios/:id/desativar', auth('staff'), wrap(controller.desativarUsuario));
+// --- USUÁRIOS ---
+routes.get('/usuarios', auth('staff'), wrap(userController.listar));
+routes.post('/usuarios', auth('staff'), wrap(userController.criar));
+routes.patch('/usuarios/:id/desativar', auth('staff'), wrap(userController.desativar));
