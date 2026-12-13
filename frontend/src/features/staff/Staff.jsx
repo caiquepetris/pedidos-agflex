@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import { usePedidos } from '../../shared/usePedidos';
 import { fmt, hoje, atrasado } from '../../shared/date';
+import logo from '../../icons/logo.png';
 import './Staff.css';
 
 export function Staff({ sair }) {
+    const [aba, setAba] = useState('pedidos'); // 'pedidos' | 'novo' | 'usuarios'
+    const [filtro, setFiltro] = useState('todos');
     const [l, load] = usePedidos(sair);
     const [us, setUs] = useState([]);
     const [f, setF] = useState({
@@ -17,7 +20,9 @@ export function Staff({ sair }) {
     });
     const [u, setU] = useState({ usuario: '', senha: '', nome: '', papel: 'producao' });
     const [erroPedido, setErroPedido] = useState('');
+    const [okPedido, setOkPedido] = useState(false);
     const [erroUser, setErroUser] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const loadU = () => api('/usuarios').then(setUs).catch((x) => setErroUser(x.message));
     useEffect(() => {
@@ -29,6 +34,8 @@ export function Staff({ sair }) {
     const enviar = async (ev) => {
         ev.preventDefault();
         setErroPedido('');
+        setOkPedido(false);
+        setLoading(true);
         try {
             await api('/pedidos', {
                 method: 'POST',
@@ -42,21 +49,28 @@ export function Staff({ sair }) {
                 previsao_entrega: '',
                 observacoes: '',
             });
+            setOkPedido(true);
             load();
+            setTimeout(() => setOkPedido(false), 3000);
         } catch (x) {
             setErroPedido(x.message);
+        } finally {
+            setLoading(false);
         }
     };
 
     const novoU = async (ev) => {
         ev.preventDefault();
         setErroUser('');
+        setLoading(true);
         try {
             await api('/usuarios', { method: 'POST', body: u });
             setU({ ...u, usuario: '', senha: '', nome: '' });
             loadU();
         } catch (x) {
             setErroUser(x.message);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -70,135 +84,403 @@ export function Staff({ sair }) {
         }
     };
 
+    // Métricas rápidas para os widgets
+    const totalPedidos = l.length;
+    const atrasadosCount = l.filter((p) => atrasado(p)).length;
+    const concluidosCount = l.filter((p) => p.status === 'concluido').length;
+    const emAndamentoCount = totalPedidos - concluidosCount;
+
+    const pedidosFiltrados = l.filter((p) => {
+        if (filtro === 'atrasados') return atrasado(p);
+        if (filtro === 'andamento') return p.status !== 'concluido';
+        if (filtro === 'concluidos') return p.status === 'concluido';
+        return true;
+    });
+
     return (
-        <main>
-            <h2>Novo pedido</h2>
-            <form onSubmit={enviar}>
-                <input
-                    placeholder="Modelo da cadeira"
-                    value={f.modelo}
-                    onChange={set('modelo')}
-                    required
-                />
-                <input
-                    placeholder="Tipo de tecido"
-                    value={f.tecido}
-                    onChange={set('tecido')}
-                    required
-                />
-                <div className="grid">
-                    <label>
-                        Quantidade
-                        <input
-                            type="number"
-                            min="1"
-                            value={f.quantidade}
-                            onChange={set('quantidade')}
-                            required
-                        />
-                    </label>
-                    <label>
-                        Data do pedido
-                        <input type="date" value={f.data_pedido} onChange={set('data_pedido')} />
-                    </label>
+        <div className="staff-layout">
+            {/* SIDEBAR */}
+            <aside className="staff-sidebar">
+                <div className="sidebar-brand">
+                    <img src={logo} alt="Agflex Móveis" className="sidebar-logo" />
+                    <span className="brand-badge">Staff</span>
                 </div>
-                <label>
-                    Previsão de entrega
-                    <input
-                        type="date"
-                        value={f.previsao_entrega}
-                        onChange={set('previsao_entrega')}
-                    />
-                </label>
-                <textarea
-                    placeholder="Observações"
-                    value={f.observacoes}
-                    onChange={set('observacoes')}
-                />
-                {erroPedido && <p className="erro">{erroPedido}</p>}
-                <button>Enviar pedido</button>
-            </form>
 
-            <h2>Pedidos</h2>
-            <div style={{ overflowX: 'auto' }}>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Modelo</th>
-                            <th>Tecido</th>
-                            <th>Qtd</th>
-                            <th>Entrega</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {l.map((p) => (
-                            <tr key={p.id}>
-                                <td>{p.id}</td>
-                                <td>{p.modelo}</td>
-                                <td>{p.tecido}</td>
-                                <td>{p.quantidade}</td>
-                                <td className={atrasado(p) ? 'atraso' : ''}>
-                                    {fmt(p.previsao_entrega)}
-                                </td>
-                                <td>{p.status}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+                <nav className="sidebar-nav">
+                    <button
+                        type="button"
+                        className={`nav-item ${aba === 'pedidos' ? 'active' : ''}`}
+                        onClick={() => setAba('pedidos')}
+                    >
+                        <span className="nav-icon">📋</span>
+                        <span>Pedidos</span>
+                        <span className="nav-pill">{totalPedidos}</span>
+                    </button>
 
-            <h2>Usuários</h2>
-            <form onSubmit={novoU} className="grid">
-                <input
-                    placeholder="Usuário"
-                    value={u.usuario}
-                    onChange={(x) => setU({ ...u, usuario: x.target.value })}
-                    required
-                />
-                <input
-                    placeholder="Nome"
-                    value={u.nome}
-                    onChange={(x) => setU({ ...u, nome: x.target.value })}
-                />
-                <input
-                    placeholder="Senha (8+)"
-                    type="password"
-                    value={u.senha}
-                    onChange={(x) => setU({ ...u, senha: x.target.value })}
-                    required
-                />
-                <select
-                    value={u.papel}
-                    onChange={(x) => setU({ ...u, papel: x.target.value })}
-                >
-                    <option value="producao">Produção</option>
-                    <option value="staff">Staff</option>
-                </select>
-                <button>Criar usuário</button>
-            </form>
+                    <button
+                        type="button"
+                        className={`nav-item ${aba === 'novo' ? 'active' : ''}`}
+                        onClick={() => setAba('novo')}
+                    >
+                        <span className="nav-icon">➕</span>
+                        <span>Novo Pedido</span>
+                    </button>
 
-            {erroUser && <p className="erro">{erroUser}</p>}
+                    <button
+                        type="button"
+                        className={`nav-item ${aba === 'usuarios' ? 'active' : ''}`}
+                        onClick={() => setAba('usuarios')}
+                    >
+                        <span className="nav-icon">👥</span>
+                        <span>Equipe</span>
+                        <span className="nav-pill">{us.filter((x) => x.ativo).length}</span>
+                    </button>
+                </nav>
 
-            <table>
-                <tbody>
-                    {us.map((x) => (
-                        <tr key={x.id}>
-                            <td>{x.usuario}</td>
-                            <td>{x.papel}</td>
-                            <td>{x.ativo ? 'ativo' : 'inativo'}</td>
-                            <td>
-                                {x.ativo && (
-                                    <button className="sec" onClick={() => desativar(x.id)}>
-                                        Desativar
-                                    </button>
+                <div className="sidebar-footer">
+                    <button type="button" className="btn-sair" onClick={sair}>
+                        Sair do sistema
+                    </button>
+                </div>
+            </aside>
+
+            {/* ÁREA PRINCIPAL DE WIDGETS */}
+            <main className="staff-content">
+                <header className="content-header">
+                    <div>
+                        <h1>
+                            {aba === 'pedidos' && 'Painel de Pedidos'}
+                            {aba === 'novo' && 'Cadastrar Novo Pedido'}
+                            {aba === 'usuarios' && 'Gestão de Equipe'}
+                        </h1>
+                        <p>
+                            {aba === 'pedidos' && 'Acompanhe prazos, status e volume da produção em tempo real.'}
+                            {aba === 'novo' && 'Preencha as especificações da cadeira para enviar à fila de produção.'}
+                            {aba === 'usuarios' && 'Controle os acessos da equipe de produção e administração.'}
+                        </p>
+                    </div>
+                    {aba === 'pedidos' && (
+                        <button type="button" className="btn-primary" onClick={() => setAba('novo')}>
+                            + Novo Pedido
+                        </button>
+                    )}
+                </header>
+
+                {/* WIDGETS: ABA PEDIDOS */}
+                {aba === 'pedidos' && (
+                    <div key="pedidos" className="widgets-stack">
+                        {/* Linha de KPIs */}
+                        <div className="kpi-grid">
+                            <div className="widget kpi-card" onClick={() => setFiltro('todos')}>
+                                <span className="kpi-label">Total de Pedidos</span>
+                                <strong className="kpi-value">{totalPedidos}</strong>
+                            </div>
+                            <div className="widget kpi-card" onClick={() => setFiltro('andamento')}>
+                                <span className="kpi-label">Em Produção</span>
+                                <strong className="kpi-value text-blue">{emAndamentoCount}</strong>
+                            </div>
+                            <div className="widget kpi-card" onClick={() => setFiltro('atrasados')}>
+                                <span className="kpi-label">Atrasados</span>
+                                <strong className="kpi-value text-red">{atrasadosCount}</strong>
+                            </div>
+                            <div className="widget kpi-card" onClick={() => setFiltro('concluidos')}>
+                                <span className="kpi-label">Concluídos</span>
+                                <strong className="kpi-value text-green">{concluidosCount}</strong>
+                            </div>
+                        </div>
+
+                        {/* Widget da Tabela */}
+                        <div className="widget widget-card">
+                            <div className="widget-header">
+                                <h2>Fila de Produção</h2>
+                                <div className="filter-pills">
+                                    {[
+                                        ['todos', 'Todos'],
+                                        ['andamento', 'Em andamento'],
+                                        ['atrasados', 'Atrasados'],
+                                        ['concluidos', 'Concluídos'],
+                                    ].map(([k, label]) => (
+                                        <button
+                                            key={k}
+                                            type="button"
+                                            className={`pill ${filtro === k ? 'active' : ''}`}
+                                            onClick={() => setFiltro(k)}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Modelo</th>
+                                            <th>Tecido</th>
+                                            <th>Qtd</th>
+                                            <th>Previsão</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {pedidosFiltrados.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="6" className="empty-row">
+                                                    Nenhum pedido encontrado neste filtro.
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            pedidosFiltrados.map((p) => (
+                                                <tr key={p.id}>
+                                                    <td className="td-id">#{p.id}</td>
+                                                    <td className="td-bold">{p.modelo}</td>
+                                                    <td>{p.tecido}</td>
+                                                    <td>
+                                                        <span className="qtd-badge">{p.quantidade}x</span>
+                                                    </td>
+                                                    <td className={atrasado(p) ? 'atraso' : ''}>
+                                                        {fmt(p.previsao_entrega)}
+                                                    </td>
+                                                    <td>
+                                                        <span className={`status-badge status-${p.status}`}>
+                                                            {p.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* WIDGETS: ABA NOVO PEDIDO */}
+                {aba === 'novo' && (
+                    <div key="novo" className="widgets-two-col">
+                        <div className="widget widget-card">
+                            <div className="widget-header">
+                                <h2>Especificações do Pedido</h2>
+                            </div>
+
+                            <form onSubmit={enviar} className="staff-form">
+                                <div className="form-row">
+                                    <label>
+                                        Modelo da cadeira
+                                        <input
+                                            placeholder="Ex: Poltrona Eames / Cadeira Presidente"
+                                            value={f.modelo}
+                                            onChange={set('modelo')}
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Tipo de tecido
+                                        <input
+                                            placeholder="Ex: Linho Cinza / Courino Preto"
+                                            value={f.tecido}
+                                            onChange={set('tecido')}
+                                            required
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="form-row three-col">
+                                    <label>
+                                        Quantidade
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            value={f.quantidade}
+                                            onChange={set('quantidade')}
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Data do pedido
+                                        <input
+                                            type="date"
+                                            value={f.data_pedido}
+                                            onChange={set('data_pedido')}
+                                        />
+                                    </label>
+                                    <label>
+                                        Previsão de entrega
+                                        <input
+                                            type="date"
+                                            value={f.previsao_entrega}
+                                            onChange={set('previsao_entrega')}
+                                        />
+                                    </label>
+                                </div>
+
+                                <label>
+                                    Observações para a fábrica
+                                    <textarea
+                                        rows="3"
+                                        placeholder="Detalhes de costura, base, braços ou embalagem..."
+                                        value={f.observacoes}
+                                        onChange={set('observacoes')}
+                                    />
+                                </label>
+
+                                {erroPedido && <p className="msg-erro">{erroPedido}</p>}
+                                {okPedido && (
+                                    <p className="msg-ok">Pedido enviado para a produção com sucesso!</p>
                                 )}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </main>
+
+                                <div className="form-actions">
+                                    <button type="submit" className="btn-primary" disabled={loading}>
+                                        {loading ? 'Enviando...' : 'Confirmar e Enviar Pedido'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        {/* Widget Lateral de Pré-visualização */}
+                        <div className="widget widget-card preview-widget">
+                            <div className="widget-header">
+                                <h2>Resumo da Ficha</h2>
+                            </div>
+                            <div className="preview-box">
+                                <div className="preview-line">
+                                    <span>Modelo</span>
+                                    <strong>{f.modelo || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Tecido</span>
+                                    <strong>{f.tecido || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Quantidade</span>
+                                    <strong>{f.quantidade || 1} unidade(s)</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Entrega prevista</span>
+                                    <strong>{f.previsao_entrega ? fmt(f.previsao_entrega) : 'Não definida'}</strong>
+                                </div>
+                                {f.observacoes && (
+                                    <div className="preview-obs">
+                                        <span>Observações</span>
+                                        <p>{f.observacoes}</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* WIDGETS: ABA USUÁRIOS */}
+                {aba === 'usuarios' && (
+                    <div key="usuarios" className="widgets-two-col">
+                        <div className="widget widget-card">
+                            <div className="widget-header">
+                                <h2>Novo Acesso</h2>
+                            </div>
+                            <form onSubmit={novoU} className="staff-form">
+                                <label>
+                                    Usuário (login)
+                                    <input
+                                        placeholder="Ex: joao.producao"
+                                        autoCapitalize="none"
+                                        value={u.usuario}
+                                        onChange={(x) => setU({ ...u, usuario: x.target.value })}
+                                        required
+                                    />
+                                </label>
+                                <label>
+                                    Nome completo
+                                    <input
+                                        placeholder="Ex: João Silva"
+                                        value={u.nome}
+                                        onChange={(x) => setU({ ...u, nome: x.target.value })}
+                                    />
+                                </label>
+                                <div className="form-row">
+                                    <label>
+                                        Senha (mín. 8 caracteres)
+                                        <input
+                                            placeholder="••••••••"
+                                            type="password"
+                                            value={u.senha}
+                                            onChange={(x) => setU({ ...u, senha: x.target.value })}
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Perfil de acesso
+                                        <select
+                                            value={u.papel}
+                                            onChange={(x) => setU({ ...u, papel: x.target.value })}
+                                        >
+                                            <option value="producao">Produção</option>
+                                            <option value="staff">Staff</option>
+                                        </select>
+                                    </label>
+                                </div>
+
+                                {erroUser && <p className="msg-erro">{erroUser}</p>}
+
+                                <button type="submit" className="btn-primary" disabled={loading}>
+                                    Criar Usuário
+                                </button>
+                            </form>
+                        </div>
+
+                        <div className="widget widget-card">
+                            <div className="widget-header">
+                                <h2>Membros Cadastrados</h2>
+                            </div>
+                            <div className="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Usuário</th>
+                                            <th>Papel</th>
+                                            <th>Status</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {us.map((x) => (
+                                            <tr key={x.id}>
+                                                <td className="td-bold">
+                                                    {x.usuario}
+                                                    {x.nome && <span className="sub-name">{x.nome}</span>}
+                                                </td>
+                                                <td>
+                                                    <span className={`role-badge role-${x.papel}`}>
+                                                        {x.papel}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={`dot-status ${x.ativo ? 'on' : 'off'}`}>
+                                                        {x.ativo ? 'Ativo' : 'Inativo'}
+                                                    </span>
+                                                </td>
+                                                <td style={{ textAlign: 'right' }}>
+                                                    {x.ativo && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn-danger-ghost"
+                                                            onClick={() => desativar(x.id)}
+                                                        >
+                                                            Desativar
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </main>
+        </div>
     );
 }
