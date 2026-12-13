@@ -1,13 +1,18 @@
-export const api = async (p, o = {}) => {
-    const r = await fetch('/api' + p, {
+export async function api(path, { body, headers, ...options } = {}) {
+    const res = await fetch(`/api${path}`, {
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        ...o,
-        body: o.body && JSON.stringify(o.body),
+        headers: { 'Content-Type': 'application/json', ...headers },
+        ...options,
+        body: body ? JSON.stringify(body) : undefined,
     });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-        throw Object.assign(new Error(d.erro || 'Erro'), { status: r.status });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+        const error = new Error(data.erro || `Erro ${res.status}`);
+        error.status = res.status;
+        throw error;
     }
-    return d;
-};
+
+    return data;
+}

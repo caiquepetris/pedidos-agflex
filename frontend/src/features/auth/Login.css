@@ -242,3 +242,52 @@
         transform: rotate(360deg);
     }
 }
+
+/* 1. Ajuste no wrapper para mobile (mantém 100vh como fallback) */
+.login-wrapper {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 50%, #e6eeff 100%);
+    overflow: hidden;
+}
+
+/* 2. Ajuste nos inputs para respeitar o estado disabled e o autofill do navegador */
+.login-fields input:hover:not(:disabled) {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
+
+.login-fields input:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    background: #f1f5f9;
+}
+
+.login-fields input:-webkit-autofill,
+.login-fields input:-webkit-autofill:hover,
+.login-fields input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a;
+    -webkit-box-shadow: 0 0 0 1000px #f8fafc inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* 3. Acessibilidade para quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    .login-glow,
+    .login-card,
+    .login-logo,
+    .login-header h1,
+    .login-subtitle,
+    .login-fields,
+    .login-btn,
+    .login-erro {
+        animation: none !important;
+        transition: none !important;
+    }
+}

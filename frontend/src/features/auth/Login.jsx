@@ -4,19 +4,29 @@ import logo from '../../icons/logo.png';
 import './Login.css';
 
 export function Login({ onOk }) {
-    const [f, setF] = useState({ usuario: '', senha: '' });
-    const [e, setE] = useState('');
+    const [form, setForm] = useState({ usuario: '', senha: '' });
+    const [erro, setErro] = useState('');
     const [loading, setLoading] = useState(false);
 
-    const go = async (ev) => {
+    const handleSubmit = async (ev) => {
         ev.preventDefault();
         if (loading) return;
-        setE('');
+
+        setErro('');
         setLoading(true);
+
+        const payload = {
+            usuario: form.usuario.trim(),
+            senha: form.senha,
+        };
+
         try {
-            onOk(await api('/auth/login', { method: 'POST', body: f }));
-        } catch (x) {
-            setE(x.message);
+            const data = await api('/auth/login', { method: 'POST', body: payload });
+            setForm({ usuario: '', senha: '' });
+            onOk(data);
+        } catch (err) {
+            setForm((prev) => ({ ...prev, senha: '' }));
+            setErro(err.message);
         } finally {
             setLoading(false);
         }
@@ -26,7 +36,7 @@ export function Login({ onOk }) {
         <div className="login-wrapper">
             <div className="login-glow" aria-hidden="true" />
 
-            <form className="login-card" onSubmit={go}>
+            <form className="login-card" onSubmit={handleSubmit}>
                 <div className="login-header">
                     <img src={logo} alt="Agflex Móveis" className="login-logo" />
                     <h1>Pedidos Agflex</h1>
@@ -38,9 +48,13 @@ export function Login({ onOk }) {
                         <input
                             placeholder="Usuário"
                             autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck="false"
                             autoComplete="username"
-                            value={f.usuario}
-                            onChange={(x) => setF({ ...f, usuario: x.target.value })}
+                            maxLength={80}
+                            disabled={loading}
+                            value={form.usuario}
+                            onChange={(ev) => setForm({ ...form, usuario: ev.target.value })}
                             required
                         />
                     </div>
@@ -50,16 +64,18 @@ export function Login({ onOk }) {
                             placeholder="Senha"
                             type="password"
                             autoComplete="current-password"
-                            value={f.senha}
-                            onChange={(x) => setF({ ...f, senha: x.target.value })}
+                            maxLength={128}
+                            disabled={loading}
+                            value={form.senha}
+                            onChange={(ev) => setForm({ ...form, senha: ev.target.value })}
                             required
                         />
                     </div>
                 </div>
 
-                {e && (
+                {erro && (
                     <div className="login-erro" role="alert">
-                        {e}
+                        {erro}
                     </div>
                 )}
 

@@ -1,9 +1,12 @@
-export const fmt = (d) =>
-    d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '-';
+const TZ = 'America/Sao_Paulo';
 
-export const hoje = () => new Date().toISOString().slice(0, 10);
+// 'YYYY-MM-DD' de hoje no horário de São Paulo
+export const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+
+// '2026-12-13' ou '2026-12-13T00:00:00.000Z' -> '13/12/2026' (sem usar Date, sem erro de fuso)
+export const fmt = (d) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '-');
 
 export const atrasado = (p) =>
     p.status === 'pendente' &&
-    p.previsao_entrega &&
+    !!p.previsao_entrega &&
     p.previsao_entrega.slice(0, 10) < hoje();
