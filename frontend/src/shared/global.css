@@ -1,0 +1,74 @@
+:root {
+    --az: #1d4ed8;
+    --az2: #eff6ff;
+    --bd: #bfdbfe;
+    --tx: #0f172a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font: 16px system-ui, sans-serif;
+    background: #fff;
+    color: var(--tx);
+}
+
+header {
+    background: var(--az);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    font-weight: 600;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    font: inherit;
+    margin: 4px 0 10px;
+}
+
+button {
+    background: var(--az);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button.sec {
+    background: #fff;
+    color: var(--az);
+    border: 1px solid var(--az);
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+.erro {
+    color: #b91c1c;
+}
+
+.atraso {
+    color: #b91c1c;
+    font-weight: 700;
+}
