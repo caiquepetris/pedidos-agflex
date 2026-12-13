@@ -8,6 +8,13 @@ import './Staff.css';
 export function Staff({ sair }) {
     const [aba, setAba] = useState('pedidos'); // 'pedidos' | 'novo' | 'usuarios'
     const [filtro, setFiltro] = useState('todos');
+    const [pedidoSelecionado, setPedidoSelecionado] = useState(null);
+    const [editando, setEditando] = useState(false);
+    const [editForm, setEditForm] = useState(null);
+    const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+    const [erroModal, setErroModal] = useState('');
+    const [salvandoModal, setSalvandoModal] = useState(false);
+
     const [l, load] = usePedidos(sair);
     const [us, setUs] = useState([]);
     const [f, setF] = useState({
@@ -30,6 +37,67 @@ export function Staff({ sair }) {
     }, []);
 
     const set = (k) => (x) => setF({ ...f, [k]: x.target.value });
+
+    const abrirModal = (p) => {
+        setPedidoSelecionado(p);
+        setEditando(false);
+        setConfirmarExclusao(false);
+        setErroModal('');
+        setEditForm({
+            modelo: p.modelo || '',
+            tecido: p.tecido || '',
+            quantidade: p.quantidade || 1,
+            data_pedido: p.data_pedido ? p.data_pedido.slice(0, 10) : '',
+            previsao_entrega: p.previsao_entrega ? p.previsao_entrega.slice(0, 10) : '',
+            observacoes: p.observacoes || '',
+        });
+    };
+
+    const fecharModal = () => {
+        setPedidoSelecionado(null);
+        setEditando(false);
+        setConfirmarExclusao(false);
+        setErroModal('');
+    };
+
+    const salvarEdicao = async (ev) => {
+        ev.preventDefault();
+        setErroModal('');
+        setSalvandoModal(true);
+        try {
+            const payload = {
+                ...editForm,
+                quantidade: Number(editForm.quantidade),
+            };
+            await api(`/pedidos/${pedidoSelecionado.id}`, {
+                method: 'PUT',
+                body: payload,
+            });
+            setPedidoSelecionado({ ...pedidoSelecionado, ...payload });
+            setEditando(false);
+            load();
+        } catch (x) {
+            setErroModal(x.message);
+        } finally {
+            setSalvandoModal(false);
+        }
+    };
+
+    const excluirPedido = async () => {
+        setErroModal('');
+        setSalvandoModal(true);
+        try {
+            await api(`/pedidos/${pedidoSelecionado.id}`, {
+                method: 'DELETE',
+            });
+            fecharModal();
+            load();
+        } catch (x) {
+            setErroModal(x.message);
+        } finally {
+            setSalvandoModal(false);
+        }
+    };
 
     const enviar = async (ev) => {
         ev.preventDefault();
@@ -84,7 +152,6 @@ export function Staff({ sair }) {
         }
     };
 
-    // Métricas rápidas para os widgets
     const totalPedidos = l.length;
     const atrasadosCount = l.filter((p) => atrasado(p)).length;
     const concluidosCount = l.filter((p) => p.status === 'concluido').length;
@@ -154,13 +221,13 @@ export function Staff({ sair }) {
                             {aba === 'usuarios' && 'Gestão de Equipe'}
                         </h1>
                         <p>
-                            {aba === 'pedidos' && 'Acompanhe prazos, status e volume da produção em tempo real.'}
+                            {aba === 'pedidos' && 'Clique em qualquer pedido para visualizar, editar ou excluir.'}
                             {aba === 'novo' && 'Preencha as especificações da cadeira para enviar à fila de produção.'}
                             {aba === 'usuarios' && 'Controle os acessos da equipe de produção e administração.'}
                         </p>
                     </div>
                     {aba === 'pedidos' && (
-                        <button type="button" className="btn-primary" onClick={() => setAba('novo')}>
+                        <button type="button" className="btn-header-action" onClick={() => setAba('novo')}>
                             + Novo Pedido
                         </button>
                     )}
@@ -169,7 +236,6 @@ export function Staff({ sair }) {
                 {/* WIDGETS: ABA PEDIDOS */}
                 {aba === 'pedidos' && (
                     <div key="pedidos" className="widgets-stack">
-                        {/* Linha de KPIs */}
                         <div className="kpi-grid">
                             <div className="widget kpi-card" onClick={() => setFiltro('todos')}>
                                 <span className="kpi-label">Total de Pedidos</span>
@@ -189,7 +255,6 @@ export function Staff({ sair }) {
                             </div>
                         </div>
 
-                        {/* Widget da Tabela */}
                         <div className="widget widget-card">
                             <div className="widget-header">
                                 <h2>Fila de Produção</h2>
@@ -220,26 +285,33 @@ export function Staff({ sair }) {
                                             <th>Modelo</th>
                                             <th>Tecido</th>
                                             <th>Qtd</th>
+                                            <th>Pedido em</th>
                                             <th>Previsão</th>
                                             <th>Status</th>
+                                            <th></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {pedidosFiltrados.length === 0 ? (
                                             <tr>
-                                                <td colSpan="6" className="empty-row">
+                                                <td colSpan="8" className="empty-row">
                                                     Nenhum pedido encontrado neste filtro.
                                                 </td>
                                             </tr>
                                         ) : (
                                             pedidosFiltrados.map((p) => (
-                                                <tr key={p.id}>
+                                                <tr
+                                                    key={p.id}
+                                                    className="row-clickable"
+                                                    onClick={() => abrirModal(p)}
+                                                >
                                                     <td className="td-id">#{p.id}</td>
                                                     <td className="td-bold">{p.modelo}</td>
                                                     <td>{p.tecido}</td>
                                                     <td>
                                                         <span className="qtd-badge">{p.quantidade}x</span>
                                                     </td>
+                                                    <td>{fmt(p.data_pedido)}</td>
                                                     <td className={atrasado(p) ? 'atraso' : ''}>
                                                         {fmt(p.previsao_entrega)}
                                                     </td>
@@ -247,6 +319,18 @@ export function Staff({ sair }) {
                                                         <span className={`status-badge status-${p.status}`}>
                                                             {p.status}
                                                         </span>
+                                                    </td>
+                                                    <td style={{ textAlign: 'right' }}>
+                                                        <button
+                                                            type="button"
+                                                            className="btn-detalhes"
+                                                            onClick={(ev) => {
+                                                                ev.stopPropagation();
+                                                                abrirModal(p);
+                                                            }}
+                                                        >
+                                                            Detalhes
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             ))
@@ -321,7 +405,7 @@ export function Staff({ sair }) {
                                     Observações para a fábrica
                                     <textarea
                                         rows="3"
-                                        placeholder="Detalhes de costura, base, braços ou embalagem..."
+                                        placeholder="Cliente, detalhes de costura, base, braços ou embalagem..."
                                         value={f.observacoes}
                                         onChange={set('observacoes')}
                                     />
@@ -340,7 +424,6 @@ export function Staff({ sair }) {
                             </form>
                         </div>
 
-                        {/* Widget Lateral de Pré-visualização */}
                         <div className="widget widget-card preview-widget">
                             <div className="widget-header">
                                 <h2>Resumo da Ficha</h2>
@@ -481,6 +564,200 @@ export function Staff({ sair }) {
                     </div>
                 )}
             </main>
+
+            {/* MODAL DE DETALHES / EDIÇÃO / EXCLUSÃO DO PEDIDO */}
+            {pedidoSelecionado && (
+                <div className="staff-modal-backdrop" onClick={fecharModal}>
+                    <div className="staff-modal-card" onClick={(e) => e.stopPropagation()}>
+                        <div className="staff-modal-top">
+                            <span className="modal-op-tag">Ficha OP #{pedidoSelecionado.id}</span>
+                            <div className="modal-top-right">
+                                <span className={`status-badge status-${pedidoSelecionado.status}`}>
+                                    {pedidoSelecionado.status}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="modal-x-btn"
+                                    onClick={fecharModal}
+                                    aria-label="Fechar"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        {erroModal && <p className="msg-erro" style={{ marginBottom: 14 }}>{erroModal}</p>}
+
+                        {!editando ? (
+                            <>
+                                <h2>
+                                    {pedidoSelecionado.quantidade}x {pedidoSelecionado.modelo}
+                                </h2>
+
+                                <div className="modal-specs-grid">
+                                    <div className="modal-spec-box">
+                                        <span>Tecido</span>
+                                        <strong>{pedidoSelecionado.tecido}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
+                                        <span>Quantidade</span>
+                                        <strong>{pedidoSelecionado.quantidade} unidade(s)</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
+                                        <span>Data do Pedido</span>
+                                        <strong>{fmt(pedidoSelecionado.data_pedido)}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
+                                        <span>Previsão de Entrega</span>
+                                        <strong className={atrasado(pedidoSelecionado) ? 'atraso' : 'text-blue'}>
+                                            {fmt(pedidoSelecionado.previsao_entrega)}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div className="modal-obs-box">
+                                    <span>Observações / Cliente</span>
+                                    <p>
+                                        {pedidoSelecionado.observacoes ||
+                                            'Nenhuma observação registrada neste pedido.'}
+                                    </p>
+                                </div>
+
+                                {!confirmarExclusao ? (
+                                    <div className="modal-footer-actions">
+                                        <button
+                                            type="button"
+                                            className="btn-danger-outline"
+                                            onClick={() => setConfirmarExclusao(true)}
+                                        >
+                                            Excluir Pedido
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-primary"
+                                            onClick={() => setEditando(true)}
+                                        >
+                                            Editar Informações
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="modal-confirm-delete">
+                                        <p>Tem certeza que deseja excluir este pedido permanentemente?</p>
+                                        <div className="modal-footer-actions">
+                                            <button
+                                                type="button"
+                                                className="btn-ghost"
+                                                disabled={salvandoModal}
+                                                onClick={() => setConfirmarExclusao(false)}
+                                            >
+                                                Cancelar
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn-danger-solid"
+                                                disabled={salvandoModal}
+                                                onClick={excluirPedido}
+                                            >
+                                                {salvandoModal ? 'Excluindo...' : 'Sim, Excluir'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <form onSubmit={salvarEdicao} className="staff-form">
+                                <h2>Editar Pedido #{pedidoSelecionado.id}</h2>
+
+                                <div className="form-row">
+                                    <label>
+                                        Modelo
+                                        <input
+                                            value={editForm.modelo}
+                                            onChange={(e) =>
+                                                setEditForm({ ...editForm, modelo: e.target.value })
+                                            }
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Tecido
+                                        <input
+                                            value={editForm.tecido}
+                                            onChange={(e) =>
+                                                setEditForm({ ...editForm, tecido: e.target.value })
+                                            }
+                                            required
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="form-row three-col">
+                                    <label>
+                                        Qtd
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            value={editForm.quantidade}
+                                            onChange={(e) =>
+                                                setEditForm({ ...editForm, quantidade: e.target.value })
+                                            }
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Data pedido
+                                        <input
+                                            type="date"
+                                            value={editForm.data_pedido}
+                                            onChange={(e) =>
+                                                setEditForm({ ...editForm, data_pedido: e.target.value })
+                                            }
+                                        />
+                                    </label>
+                                    <label>
+                                        Previsão
+                                        <input
+                                            type="date"
+                                            value={editForm.previsao_entrega}
+                                            onChange={(e) =>
+                                                setEditForm({
+                                                    ...editForm,
+                                                    previsao_entrega: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                </div>
+
+                                <label>
+                                    Observações / Cliente
+                                    <textarea
+                                        rows="3"
+                                        value={editForm.observacoes}
+                                        onChange={(e) =>
+                                            setEditForm({ ...editForm, observacoes: e.target.value })
+                                        }
+                                    />
+                                </label>
+
+                                <div className="modal-footer-actions">
+                                    <button
+                                        type="button"
+                                        className="btn-ghost"
+                                        disabled={salvandoModal}
+                                        onClick={() => setEditando(false)}
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button type="submit" className="btn-primary" disabled={salvandoModal}>
+                                        {salvandoModal ? 'Salvando...' : 'Salvar Alterações'}
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
