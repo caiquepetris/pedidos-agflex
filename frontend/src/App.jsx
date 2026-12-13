@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { api } from './shared/api';
 import { Login } from './features/auth/Login';
 import { Staff } from './features/staff/Staff';
@@ -30,6 +31,7 @@ export default function App() {
         </button>
       </header>
       {me.papel === 'staff' ? <Staff sair={sair} /> : <Producao sair={sair} />}
+      <Analytics />
     </>
   );
 }
