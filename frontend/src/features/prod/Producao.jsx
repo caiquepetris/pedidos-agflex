@@ -28,8 +28,7 @@ export function Producao({ sair }) {
                     <span className="prod-badge">Produção</span>
                 </div>
                 <div className="topbar-right">
-                    <button type="button" className="btn-refresh" onClick={load}>↻ Atualizar</button>
-                    <button type="button" className="btn-refresh" onClick={sair}>Sair</button>
+                    <button type="button" className="btn-refresh" onClick={() => window.location.reload()}>↻ Atualizar</button>
                 </div>
             </header>
 
