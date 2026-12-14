@@ -1,4 +1,4 @@
-import { fmt, atrasado } from '../../shared/date';
+import { fmt, fmtDataHora, atrasado } from '../../shared/date';
 
 export function OrdemCard({ pedido: p, indice, onConcluir }) {
     const late = atrasado(p);
@@ -11,9 +11,11 @@ export function OrdemCard({ pedido: p, indice, onConcluir }) {
             </div>
             <div className="op-title-row"><span className="op-qtd">{p.quantidade}x</span><h3>{p.modelo}</h3></div>
             <div className="op-specs">
+                <div className="spec-item"><span className="spec-label">ID do pedido</span><strong className="spec-value">{p.id_pedido || '—'}</strong></div>
+                <div className="spec-item"><span className="spec-label">Base</span><strong className="spec-value">{p.base || '—'}</strong></div>
                 <div className="spec-item"><span className="spec-label">Tecido</span><strong className="spec-value">{p.tecido}</strong></div>
                 <div className="spec-row">
-                    <div className="spec-item"><span className="spec-label">Pedido em</span><span>{fmt(p.data_pedido)}</span></div>
+                    <div className="spec-item"><span className="spec-label">Pedido em</span><span>{fmtDataHora(p.data_pedido)}</span></div>
                     <div className="spec-item"><span className="spec-label">Entrega</span>
                         <strong className={late ? 'text-red' : 'text-blue'}>{fmt(p.previsao_entrega)}</strong></div>
                 </div>

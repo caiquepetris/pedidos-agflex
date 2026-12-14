@@ -1,21 +1,28 @@
 import { pedidosRepository } from '../repository/PedidosRepository.js';
 import { txt, dia } from '../helpers.js';
 
+const dataHora = (v) =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? v : null;
+
 // Valida e normaliza o body (antes estava duplicado em criar e atualizar)
 function lerPedido(b = {}) {
   const quantidade = Number(b.quantidade);
+  const idPedido = txt(b.id_pedido, 80);
+  const base = txt(b.base, 120);
   const modelo = txt(b.modelo, 120);
   const tecido = txt(b.tecido, 120);
 
-  if (!modelo || !tecido || !Number.isInteger(quantidade) || quantidade < 1 || quantidade > 10000) {
+  if (!idPedido || !base || !modelo || !tecido || !Number.isInteger(quantidade) || quantidade < 1 || quantidade > 10000) {
     return null;
   }
 
   return {
+    idPedido,
+    base,
     modelo,
     tecido,
     quantidade,
-    dataPedido: dia(b.data_pedido),
+    dataPedido: dataHora(b.data_pedido),
     previsaoEntrega: dia(b.previsao_entrega),
     observacoes: txt(b.observacoes || '', 500),
   };

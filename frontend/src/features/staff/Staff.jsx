@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import { usePedidos } from '../../shared/usePedidos';
-import { fmt, hoje, atrasado } from '../../shared/date';
+import { fmt, fmtDataHora, agoraLocal, atrasado } from '../../shared/date';
 import logo from '../../icons/logo.png';
 import './Staff.css';
 
@@ -18,10 +18,12 @@ export function Staff({ sair }) {
     const [l, load] = usePedidos(sair);
     const [us, setUs] = useState([]);
     const [f, setF] = useState({
+        id_pedido: '',
+        base: '',
         modelo: '',
         tecido: '',
         quantidade: 1,
-        data_pedido: hoje(),
+        data_pedido: agoraLocal(),
         previsao_entrega: '',
         observacoes: '',
     });
@@ -44,10 +46,12 @@ export function Staff({ sair }) {
         setConfirmarExclusao(false);
         setErroModal('');
         setEditForm({
+            id_pedido: p.id_pedido || '',
+            base: p.base || '',
             modelo: p.modelo || '',
             tecido: p.tecido || '',
             quantidade: p.quantidade || 1,
-            data_pedido: p.data_pedido ? p.data_pedido.slice(0, 10) : '',
+            data_pedido: p.data_pedido ? String(p.data_pedido).replace(' ', 'T').slice(0, 16) : '',
             previsao_entrega: p.previsao_entrega ? p.previsao_entrega.slice(0, 10) : '',
             observacoes: p.observacoes || '',
         });
@@ -111,9 +115,12 @@ export function Staff({ sair }) {
             });
             setF({
                 ...f,
+                id_pedido: '',
+                base: '',
                 modelo: '',
                 tecido: '',
                 quantidade: 1,
+                data_pedido: agoraLocal(),
                 previsao_entrega: '',
                 observacoes: '',
             });
@@ -282,6 +289,8 @@ export function Staff({ sair }) {
                                     <thead>
                                         <tr>
                                             <th>#</th>
+                                            <th>ID do pedido</th>
+                                            <th>Base</th>
                                             <th>Modelo</th>
                                             <th>Tecido</th>
                                             <th>Qtd</th>
@@ -294,7 +303,7 @@ export function Staff({ sair }) {
                                     <tbody>
                                         {pedidosFiltrados.length === 0 ? (
                                             <tr>
-                                                <td colSpan="8" className="empty-row">
+                                                <td colSpan="10" className="empty-row">
                                                     Nenhum pedido encontrado neste filtro.
                                                 </td>
                                             </tr>
@@ -306,12 +315,14 @@ export function Staff({ sair }) {
                                                     onClick={() => abrirModal(p)}
                                                 >
                                                     <td className="td-id">#{p.id}</td>
+                                                    <td>{p.id_pedido || '—'}</td>
+                                                    <td>{p.base || '—'}</td>
                                                     <td className="td-bold">{p.modelo}</td>
                                                     <td>{p.tecido}</td>
                                                     <td>
                                                         <span className="qtd-badge">{p.quantidade}x</span>
                                                     </td>
-                                                    <td>{fmt(p.data_pedido)}</td>
+                                                    <td>{fmtDataHora(p.data_pedido)}</td>
                                                     <td className={atrasado(p) ? 'atraso' : ''}>
                                                         {fmt(p.previsao_entrega)}
                                                     </td>
@@ -353,6 +364,27 @@ export function Staff({ sair }) {
                             <form onSubmit={enviar} className="staff-form">
                                 <div className="form-row">
                                     <label>
+                                        ID do pedido
+                                        <input
+                                            placeholder="Ex: PED-2026-001"
+                                            value={f.id_pedido}
+                                            onChange={set('id_pedido')}
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Base
+                                        <input
+                                            placeholder="Ex: Base giratória"
+                                            value={f.base}
+                                            onChange={set('base')}
+                                            required
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="form-row">
+                                    <label>
                                         Modelo da cadeira
                                         <input
                                             placeholder="Ex: Poltrona Eames / Cadeira Presidente"
@@ -386,7 +418,7 @@ export function Staff({ sair }) {
                                     <label>
                                         Data do pedido
                                         <input
-                                            type="date"
+                                            type="datetime-local"
                                             value={f.data_pedido}
                                             onChange={set('data_pedido')}
                                         />
@@ -429,6 +461,18 @@ export function Staff({ sair }) {
                                 <h2>Resumo da Ficha</h2>
                             </div>
                             <div className="preview-box">
+                                <div className="preview-line">
+                                    <span>ID do pedido</span>
+                                    <strong>{f.id_pedido || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Base</span>
+                                    <strong>{f.base || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Data do pedido</span>
+                                    <strong>{fmtDataHora(f.data_pedido)}</strong>
+                                </div>
                                 <div className="preview-line">
                                     <span>Modelo</span>
                                     <strong>{f.modelo || '—'}</strong>
@@ -596,6 +640,14 @@ export function Staff({ sair }) {
 
                                 <div className="modal-specs-grid">
                                     <div className="modal-spec-box">
+                                        <span>ID do pedido</span>
+                                        <strong>{pedidoSelecionado.id_pedido || '—'}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
+                                        <span>Base</span>
+                                        <strong>{pedidoSelecionado.base || '—'}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
                                         <span>Tecido</span>
                                         <strong>{pedidoSelecionado.tecido}</strong>
                                     </div>
@@ -605,7 +657,7 @@ export function Staff({ sair }) {
                                     </div>
                                     <div className="modal-spec-box">
                                         <span>Data do Pedido</span>
-                                        <strong>{fmt(pedidoSelecionado.data_pedido)}</strong>
+                                        <strong>{fmtDataHora(pedidoSelecionado.data_pedido)}</strong>
                                     </div>
                                     <div className="modal-spec-box">
                                         <span>Previsão de Entrega</span>
@@ -670,6 +722,29 @@ export function Staff({ sair }) {
 
                                 <div className="form-row">
                                     <label>
+                                        ID do pedido
+                                        <input
+                                            value={editForm.id_pedido}
+                                            onChange={(e) =>
+                                                setEditForm({ ...editForm, id_pedido: e.target.value })
+                                            }
+                                            required
+                                        />
+                                    </label>
+                                    <label>
+                                        Base
+                                        <input
+                                            value={editForm.base}
+                                            onChange={(e) =>
+                                                setEditForm({ ...editForm, base: e.target.value })
+                                            }
+                                            required
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="form-row">
+                                    <label>
                                         Modelo
                                         <input
                                             value={editForm.modelo}
@@ -707,7 +782,7 @@ export function Staff({ sair }) {
                                     <label>
                                         Data pedido
                                         <input
-                                            type="date"
+                                            type="datetime-local"
                                             value={editForm.data_pedido}
                                             onChange={(e) =>
                                                 setEditForm({ ...editForm, data_pedido: e.target.value })
