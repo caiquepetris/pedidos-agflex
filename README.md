@@ -12,3 +12,8 @@ Antes de publicar esta versão, execute uma única vez o script
 Ele adiciona os campos de identificador manual e base e converte a data do pedido
 para armazenar também o horário. Pedidos antigos permanecem com os novos campos
 em branco e com horário `00:00`.
+
+A especificação adicional (aro, prolongador e plastificação) requer também a
+execução única de `backend/migrations/20261213_detalhes_adicionais_pedido.sql`.
+Pedidos existentes recebem plastificação como `Não` por padrão; aro e
+prolongador permanecem vazios.

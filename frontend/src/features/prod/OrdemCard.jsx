@@ -13,6 +13,9 @@ export function OrdemCard({ pedido: p, indice, onConcluir }) {
             <div className="op-specs">
                 <div className="spec-item"><span className="spec-label">ID do pedido</span><strong className="spec-value">{p.id_pedido || '—'}</strong></div>
                 <div className="spec-item"><span className="spec-label">Base</span><strong className="spec-value">{p.base || '—'}</strong></div>
+                <div className="spec-item"><span className="spec-label">Aro</span><strong className="spec-value">{p.aro || '—'}</strong></div>
+                <div className="spec-item"><span className="spec-label">Prolongador</span><strong className="spec-value">{p.prolongador || '—'}</strong></div>
+                <div className="spec-item"><span className="spec-label">Plastificação</span><strong className="spec-value">{p.plastificacao ? 'Sim' : 'Não'}</strong></div>
                 <div className="spec-item"><span className="spec-label">Tecido</span><strong className="spec-value">{p.tecido}</strong></div>
                 <div className="spec-row">
                     <div className="spec-item"><span className="spec-label">Pedido em</span><span>{fmtDataHora(p.data_pedido)}</span></div>
