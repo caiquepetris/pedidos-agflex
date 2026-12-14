@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { userRepository } from '../repository/UserRepository.js';
-import { ck } from '../helpers.js';
+import { ck, SESSION_TTL_SECONDS } from '../helpers.js';
 
 const { JWT_SECRET } = process.env;
 
@@ -16,7 +16,7 @@ export const authController = {
     if (!u || !ok) return r.status(401).json({ erro: 'Usuário ou senha inválidos' });
 
     const token = jwt.sign({ id: u.id, papel: u.papel, nome: u.nome }, JWT_SECRET, {
-      expiresIn: '12h',
+      expiresIn: SESSION_TTL_SECONDS,
     });
     r.cookie('sessao', token, ck).json({ nome: u.nome, papel: u.papel });
   },
