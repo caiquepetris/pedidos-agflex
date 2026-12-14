@@ -9,6 +9,9 @@ function lerPedido(b = {}) {
   const quantidade = Number(b.quantidade);
   const idPedido = txt(b.id_pedido, 80);
   const base = txt(b.base, 120);
+  const aro = txt(b.aro || '', 120);
+  const prolongador = txt(b.prolongador || '', 120);
+  const plastificacao = b.plastificacao === true || b.plastificacao === 'true';
   const modelo = txt(b.modelo, 120);
   const tecido = txt(b.tecido, 120);
 
@@ -19,6 +22,9 @@ function lerPedido(b = {}) {
   return {
     idPedido,
     base,
+    aro,
+    prolongador,
+    plastificacao,
     modelo,
     tecido,
     quantidade,
