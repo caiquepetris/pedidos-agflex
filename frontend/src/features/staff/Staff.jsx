@@ -20,6 +20,9 @@ export function Staff({ sair }) {
     const [f, setF] = useState({
         id_pedido: '',
         base: '',
+        aro: '',
+        prolongador: '',
+        plastificacao: false,
         modelo: '',
         tecido: '',
         quantidade: 1,
@@ -48,6 +51,9 @@ export function Staff({ sair }) {
         setEditForm({
             id_pedido: p.id_pedido || '',
             base: p.base || '',
+            aro: p.aro || '',
+            prolongador: p.prolongador || '',
+            plastificacao: p.plastificacao ?? false,
             modelo: p.modelo || '',
             tecido: p.tecido || '',
             quantidade: p.quantidade || 1,
@@ -117,6 +123,9 @@ export function Staff({ sair }) {
                 ...f,
                 id_pedido: '',
                 base: '',
+                aro: '',
+                prolongador: '',
+                plastificacao: false,
                 modelo: '',
                 tecido: '',
                 quantidade: 1,
@@ -291,6 +300,9 @@ export function Staff({ sair }) {
                                             <th>#</th>
                                             <th>ID do pedido</th>
                                             <th>Base</th>
+                                            <th>Aro</th>
+                                            <th>Prolongador</th>
+                                            <th>Plastificação</th>
                                             <th>Modelo</th>
                                             <th>Tecido</th>
                                             <th>Qtd</th>
@@ -303,7 +315,7 @@ export function Staff({ sair }) {
                                     <tbody>
                                         {pedidosFiltrados.length === 0 ? (
                                             <tr>
-                                                <td colSpan="10" className="empty-row">
+                                                <td colSpan="13" className="empty-row">
                                                     Nenhum pedido encontrado neste filtro.
                                                 </td>
                                             </tr>
@@ -317,6 +329,9 @@ export function Staff({ sair }) {
                                                     <td className="td-id">#{p.id}</td>
                                                     <td>{p.id_pedido || '—'}</td>
                                                     <td>{p.base || '—'}</td>
+                                                    <td>{p.aro || '—'}</td>
+                                                    <td>{p.prolongador || '—'}</td>
+                                                    <td>{p.plastificacao ? 'Sim' : 'Não'}</td>
                                                     <td className="td-bold">{p.modelo}</td>
                                                     <td>{p.tecido}</td>
                                                     <td>
@@ -380,6 +395,24 @@ export function Staff({ sair }) {
                                             onChange={set('base')}
                                             required
                                         />
+                                    </label>
+                                </div>
+
+                                <div className="form-row three-col">
+                                    <label>
+                                        Aro
+                                        <input placeholder="Ex: Aro cromado" value={f.aro} onChange={set('aro')} />
+                                    </label>
+                                    <label>
+                                        Prolongador
+                                        <input placeholder="Ex: 10 cm" value={f.prolongador} onChange={set('prolongador')} />
+                                    </label>
+                                    <label>
+                                        Plastificação
+                                        <select value={String(f.plastificacao)} onChange={(e) => setF({ ...f, plastificacao: e.target.value === 'true' })}>
+                                            <option value="false">Não</option>
+                                            <option value="true">Sim</option>
+                                        </select>
                                     </label>
                                 </div>
 
@@ -468,6 +501,18 @@ export function Staff({ sair }) {
                                 <div className="preview-line">
                                     <span>Base</span>
                                     <strong>{f.base || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Aro</span>
+                                    <strong>{f.aro || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Prolongador</span>
+                                    <strong>{f.prolongador || '—'}</strong>
+                                </div>
+                                <div className="preview-line">
+                                    <span>Plastificação</span>
+                                    <strong>{f.plastificacao ? 'Sim' : 'Não'}</strong>
                                 </div>
                                 <div className="preview-line">
                                     <span>Data do pedido</span>
@@ -648,6 +693,18 @@ export function Staff({ sair }) {
                                         <strong>{pedidoSelecionado.base || '—'}</strong>
                                     </div>
                                     <div className="modal-spec-box">
+                                        <span>Aro</span>
+                                        <strong>{pedidoSelecionado.aro || '—'}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
+                                        <span>Prolongador</span>
+                                        <strong>{pedidoSelecionado.prolongador || '—'}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
+                                        <span>Plastificação</span>
+                                        <strong>{pedidoSelecionado.plastificacao ? 'Sim' : 'Não'}</strong>
+                                    </div>
+                                    <div className="modal-spec-box">
                                         <span>Tecido</span>
                                         <strong>{pedidoSelecionado.tecido}</strong>
                                     </div>
@@ -740,6 +797,24 @@ export function Staff({ sair }) {
                                             }
                                             required
                                         />
+                                    </label>
+                                </div>
+
+                                <div className="form-row three-col">
+                                    <label>
+                                        Aro
+                                        <input value={editForm.aro} onChange={(e) => setEditForm({ ...editForm, aro: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        Prolongador
+                                        <input value={editForm.prolongador} onChange={(e) => setEditForm({ ...editForm, prolongador: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        Plastificação
+                                        <select value={String(editForm.plastificacao)} onChange={(e) => setEditForm({ ...editForm, plastificacao: e.target.value === 'true' })}>
+                                            <option value="false">Não</option>
+                                            <option value="true">Sim</option>
+                                        </select>
                                     </label>
                                 </div>
 
