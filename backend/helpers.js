@@ -3,11 +3,13 @@ import jwt from 'jsonwebtoken';
 const { JWT_SECRET } = process.env;
 if (!JWT_SECRET) throw new Error('Defina JWT_SECRET');
 
+export const SESSION_TTL_SECONDS = 10 * 60 * 60;
+
 export const ck = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    maxAge: 12 * 3600e3,
+    maxAge: SESSION_TTL_SECONDS * 1000,
 };
 
 export const wrap = (f) => (q, r, n) =>
